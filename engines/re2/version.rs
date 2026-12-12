@@ -1,1 +1,1 @@
-pub(crate) const VERSION: &str = "2025-11-05";
+pub(crate) const VERSION: &str = "2026-12-08";
