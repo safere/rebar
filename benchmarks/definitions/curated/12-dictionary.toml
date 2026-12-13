@@ -166,6 +166,7 @@ engines = [
   'dotnet/compiled',
   'go/regexp',
   'icu',
+  'java/hotspot',
   'python/re',
   'python/regex',
   're2',
@@ -180,9 +181,6 @@ analysis = '''
 `dotnet/nobacktrack` is omitted because the regex is too large.
 
 `hyperscan` is omitted because the regex is too large.
-
-`java/hotspot` is omitted because we currently don't benchmark Perl regex
-compilation.
 
 `javascript/v8` is omitted because we currently don't benchmark Perl regex
 compilation.

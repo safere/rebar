@@ -119,12 +119,13 @@ unicode = true
 haystack = { path = "rust-src-tools-3b0d4813.txt", line-start = 190_000, line-end = 200_000 }
 count = [
   # These engines all count spans of UTF-16 code units.
-  { engine = 'dotnet/compiled|icu|java/hotspot|javascript/v8|safere/string', count = 111_825 },
+  { engine = 'dotnet/compiled|dotnet/nobacktrack|icu|java/hotspot|javascript/v8|safere/string', count = 111_825 },
   { engine = '.*', count = 111_841 },
 ]
 engines = [
   'd/ldc/std-regex',
   'dotnet/compiled',
+  'dotnet/nobacktrack',
   'icu',
   'java/hotspot',
   'safere/string',
@@ -150,11 +151,11 @@ However, neither `re2` nor `go/regexp` are included here because neither `\d`
 nor `\s` are Unicode-aware, and the `\s` being ASCII-only does impact the match
 count.
 
-`hyperscan` is excluded here because the pattern results in a "too large"
-compilation error. As far as I know, Hyperscan doesn't expose any knobs for
-increasing this limit.
+Hyperscan exceeds its pattern size limit when tracking match starts for
+this span search. The compilation benchmark only needs match ends.
 
-`dotnet/compiled` gets a different count here, but it's not clear why.
+Both .NET modes count 111,825 UTF-16 code units for the same matches that
+span 111,841 UTF-8 bytes.
 
 `perl` is left out of this benchmark because it times out.
 
@@ -180,6 +181,7 @@ engines = [
   'go/regexp',
   'hyperscan',
   'icu',
+  'java/hotspot',
   'pcre2',
   'pcre2/jit',
   'python/re',
@@ -206,6 +208,8 @@ case-insensitive = true
 unicode = true
 haystack = "۲۰۱۰-۰۳-۱۴"
 count = [
+  # Hyperscan reports a match ending at each digit and each hyphen.
+  { engine = 'hyperscan', count = 10 },
   # ECMAScript engines don't support Unicode-aware \d. Although, D's does.
   { engine = 'javascript/v8|regress', count = 2 },
   { engine = '.*', count = 5 },
@@ -215,7 +219,10 @@ engines = [
   'safere/utf8',
   'safere/utf8-vector',
   'dotnet/compiled',
+  'dotnet/nobacktrack',
+  'hyperscan',
   'icu',
+  'java/hotspot',
   'pcre2',
   'pcre2/jit',
   'python/re',
