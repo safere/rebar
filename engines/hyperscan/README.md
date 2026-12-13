@@ -43,6 +43,35 @@ expect (which we also sometimes do in rebar).
 Either way, benchmarks that specify a different match count for Hyperscan (or
 any regex engine) make it very clear that they do so.
 
+## Run with Hyperscan 5.4.2.1 on Linux
+
+The runner loads `libhs.so.5` at runtime. To use Intel's [v5.4.2.1] for a
+curated run, build the shared library in a local directory. These commands
+assume an x86-64 host with CMake 3, a C++ compiler, Ragel, Boost headers,
+and OpenSSL development files. Run them from the repository root after
+building the runner with the system Hyperscan development package.
+
+```sh
+hs_dir="$PWD/tmp/hyperscan-5.4.2.1"
+mkdir -p "$hs_dir"
+curl -fsSL https://codeload.github.com/intel/hyperscan/tar.gz/refs/tags/v5.4.2.1 \
+  -o "$hs_dir/hs.tar.gz"
+tar -xzf "$hs_dir/hs.tar.gz" -C "$hs_dir"
+cmake -S "$hs_dir/hyperscan-5.4.2.1" -B "$hs_dir/build" \
+  -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \
+  -DFAT_RUNTIME=ON -DBUILD_AVX512=ON -DBUILD_AVX512VBMI=ON
+cmake --build "$hs_dir/build" --target hs_shared --parallel
+export LD_LIBRARY_PATH="$hs_dir/build/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ldd engines/hyperscan/target/release/main | grep libhs
+sha256sum "$hs_dir/build/lib/libhs.so.5"
+```
+
+Check that `ldd` resolves `libhs.so.5` inside `$hs_dir/build/lib`. Run Rebar
+in the same shell. The v5.4.2.1 library reports `5.4.2` and a build date,
+so record the source commit and library checksum with the results.
+
+[v5.4.2.1]: https://github.com/intel/hyperscan/tree/809f09b611e8da52b377481c14db575bf2625fad
+
 ## Third party binding
 
 Unlike the runner programs for PCRE2 and RE2 (also written in Rust), this
