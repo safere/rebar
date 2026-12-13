@@ -1,13 +1,13 @@
-package org.rebar.re2j;
+package ${runner.package};
 
-import com.google.re2j.Matcher;
-import com.google.re2j.Pattern;
+import ${regex.package}.Matcher;
+import ${regex.package}.Pattern;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 import org.rebar.common.BenchmarkConfig;
 import org.rebar.common.Workload;
 
-/** Implements Rebar workload models using RE2/J's String API. */
+/** Implements Rebar workload models using the engine's String API. */
 final class StringWorkloads {
   private static final String REGEX_REDUX_EXPECTED =
       """

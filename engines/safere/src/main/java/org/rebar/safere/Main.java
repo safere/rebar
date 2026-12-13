@@ -5,8 +5,6 @@ import java.util.Properties;
 import java.util.function.ToIntFunction;
 import org.rebar.common.BenchmarkConfig;
 import org.rebar.common.InputMode;
-import org.rebar.common.JmhRunner;
-import org.rebar.common.Workload;
 import org.safere.Pattern;
 import org.safere.Utf8Input;
 
@@ -33,29 +31,13 @@ public final class Main {
       throw new IllegalArgumentException("usage: Main <string|utf8> [version]");
     }
 
-    byte[] raw = System.in.readAllBytes();
-    BenchmarkConfig config = BenchmarkConfig.parse(raw, mode);
-    String[] jvmArgs = {};
     if ("vector".equals(System.getProperty("org.safere.experimental.vectorScanProvider"))) {
-      jvmArgs =
-          new String[] {
-            "--add-modules=jdk.incubator.vector",
-            "-Dorg.safere.experimental.vectorScanProvider=vector"
-          };
-    }
-    if (config.model().equals("compile")) {
-      JmhRunner.run(
-          SafeReBenchmark.class,
-          jvmArgs,
-          raw,
-          config,
+      RegexBenchmark.execute(
           mode,
-          () -> compilePattern(config, config.pattern()),
-          counter(config, mode));
+          "--add-modules=jdk.incubator.vector",
+          "-Dorg.safere.experimental.vectorScanProvider=vector");
     } else {
-      Workload workload = Workloads.create(config, mode);
-      JmhRunner.run(
-          SafeReBenchmark.class, jvmArgs, raw, config, mode, workload::run, Integer::intValue);
+      RegexBenchmark.execute(mode);
     }
   }
 

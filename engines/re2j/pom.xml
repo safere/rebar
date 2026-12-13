@@ -17,6 +17,8 @@
 
   <properties>
     <re2j.version>1.9</re2j.version>
+    <runner.package>org.rebar.re2j</runner.package>
+    <regex.package>com.google.re2j</regex.package>
   </properties>
 
   <dependencies>

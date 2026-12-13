@@ -15,6 +15,11 @@
   <artifactId>safere-runner</artifactId>
   <name>Rebar SafeRE Runner</name>
 
+  <properties>
+    <runner.package>org.rebar.safere</runner.package>
+    <regex.package>org.safere</regex.package>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>org.safere</groupId>

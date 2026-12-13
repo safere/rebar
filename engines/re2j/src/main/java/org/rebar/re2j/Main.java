@@ -6,8 +6,6 @@ import java.util.Properties;
 import java.util.function.ToIntFunction;
 import org.rebar.common.BenchmarkConfig;
 import org.rebar.common.InputMode;
-import org.rebar.common.JmhRunner;
-import org.rebar.common.Workload;
 
 /** Entry point for Rebar's RE2/J engine. */
 public final class Main {
@@ -28,24 +26,7 @@ public final class Main {
       throw new IllegalArgumentException("usage: Main [version]");
     }
 
-    InputMode mode = InputMode.STRING;
-    byte[] raw = System.in.readAllBytes();
-    BenchmarkConfig config = BenchmarkConfig.parse(raw, mode);
-    String[] jvmArgs = {};
-    if (config.model().equals("compile")) {
-      JmhRunner.run(
-          Re2jBenchmark.class,
-          jvmArgs,
-          raw,
-          config,
-          mode,
-          () -> compilePattern(config, config.pattern()),
-          counter(config, mode));
-    } else {
-      Workload workload = Workloads.create(config, mode);
-      JmhRunner.run(
-          Re2jBenchmark.class, jvmArgs, raw, config, mode, workload::run, Integer::intValue);
-    }
+    RegexBenchmark.execute(InputMode.STRING);
   }
 
   static ToIntFunction<Pattern> counter(BenchmarkConfig config, InputMode mode) {
