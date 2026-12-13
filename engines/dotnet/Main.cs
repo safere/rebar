@@ -130,6 +130,10 @@ class Program
             Console.WriteLine(Environment.Version);
             return;
         }
+        if (args[0] == "nobacktrack") {
+            // Allow the single-pattern Dictionary and Nosey Parker workloads.
+            AppContext.SetData("REGEX_NONBACKTRACKING_MAX_AUTOMATA_SIZE", 50_000);
+        }
 
         // Read all of stdin into a span of bytes
         MemoryStream stdinCopy = new();

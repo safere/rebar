@@ -110,6 +110,7 @@ count = 1
 engines = [
   'd/ldc/std-regex',
   'dotnet/compiled',
+  'dotnet/nobacktrack',
   'go/regexp',
   'icu',
   'java/hotspot',
@@ -128,7 +129,8 @@ engines = [
   'rust/regexold',
 ]
 analysis = '''
-`dotnet/nobacktrack` is omitted because the regex is too large.
+`dotnet/nobacktrack` uses a 50,000-node limit because this pattern exceeds
+the .NET 11 default of 10,000.
 
 `hyperscan` is omitted because the regex is too large.
 
@@ -164,6 +166,7 @@ engines = [
   'safere/utf8',
   'safere/utf8-vector',
   'dotnet/compiled',
+  'dotnet/nobacktrack',
   'go/regexp',
   'icu',
   'java/hotspot',
@@ -178,7 +181,7 @@ engines = [
 analysis = '''
 `d/.*/std-regex` is excluded because it caches regex compilation.
 
-`dotnet/nobacktrack` is omitted because the regex is too large.
+`dotnet/nobacktrack` uses the same 50,000-node limit as the search benchmark.
 
 `hyperscan` is omitted because the regex is too large.
 

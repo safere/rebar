@@ -23,6 +23,18 @@ appear to be any way to disable it.
 any extra work for custom Unicode tailoring. Most regex engines don't support
 this kind of thing, so we don't require .NET to do it.
 
+## Non-backtracking size limit
+
+For `dotnet/nobacktrack`, the runner sets
+`REGEX_NONBACKTRACKING_MAX_AUTOMATA_SIZE` to 50,000 via `AppContext.SetData`
+before compiling any patterns. .NET 11 defaults to 10,000 nodes. It estimates
+22,427 nodes for the Dictionary alternation and 43,185 for Nosey Parker.
+Both exceed the default limit.
+
+This setting applies to every non-backtracking workload. Larger patterns
+can increase worst-case matching time. The runner leaves the threshold for
+switching from DFA to NFA execution unchanged.
+
 ## Unicode
 
 .NET's regex engine has pretty good Unicode support, but it's limited to

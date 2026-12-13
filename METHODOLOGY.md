@@ -357,6 +357,14 @@ regex engine faster.
 
 These criteria are likely to evolve over time.
 
+### .NET non-backtracking compilation in the SafeRE fork
+
+The [.NET runner](engines/dotnet/README.md#non-backtracking-size-limit)
+raises the estimated automaton size limit from 10,000 to 50,000 nodes for
+`dotnet/nobacktrack`. This lets us compare search and compilation on the
+single-pattern Dictionary and Nosey Parker workloads. .NET 11 rejects both
+patterns at its default limit. Report this override with the results.
+
 ## Evaluating Measurements
 
 The primary metric that rebar evaluates is time. That is, it measures how long
