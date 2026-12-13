@@ -367,7 +367,7 @@
   cwd = "../engines/java"
   [engine.version]
     bin = "java"
-    args = ["Main", "version"]
+    args = ["-cp", "target/classes:target/dependency/*", "org.rebar.hotspot.Main", "version"]
     # We specifically require a HotSpot VM name to avoid accidentally
     # benchmarking something other than what we advertise. Oracle calls it
     # "Java HotSpot..." while OpenJDK-derived HotSpot builds (Temurin,
@@ -376,13 +376,13 @@
     regex = '^(?:Java HotSpot.*|OpenJDK 64-Bit Server) VM (?P<version>.*)'
   [engine.run]
     bin = "java"
-    args = ["Main"]
+    args = ["-cp", "target/classes:target/dependency/*", "org.rebar.hotspot.Main"]
   [[engine.build]]
-    bin = "javac"
-    args = ["Main.java"]
+    bin = "mvn"
+    args = ["-q", "clean", "verify"]
   [[engine.clean]]
-    bin = "sh"
-    args = ["-c", "rm -f *.class"]
+    bin = "mvn"
+    args = ["-q", "clean"]
 
 # RE2/J, a pure Java port of RE2, measured with JMH.
 #

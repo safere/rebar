@@ -8,7 +8,8 @@ rebar.
 
 We maintain this fork to benchmark [SafeRE](https://github.com/safere/safere)
 against other regex engines. It adds SafeRE and RE2/J runners alongside the
-engines already supported upstream, with JMH measurements for both additions.
+engines already supported upstream. SafeRE, RE2/J, and Java HotSpot share
+a [JMH harness](engines/java-common/README.md).
 
 ## Changes from upstream
 
@@ -24,12 +25,13 @@ The added engines are registered in
 | `safere/utf8-vector` | SafeRE's UTF-8 API with its experimental Vector API scanner enabled. |
 | `re2j` | RE2/J's Java String API, with UTF-16 match offsets. |
 
-Both runners use Maven and JMH, with explicit JVM warmup and a separate
+All three Java runners use Maven and JMH, with explicit JVM warmup and a separate
 measurement JVM. They support matching and compatible single-pattern compilation
-workloads. Compilation measurements report warmed compilation costs; search
+workloads. Compilation measurements report warmed compilation costs. Search
 measurements exclude pattern compilation and input preparation. See the
-[SafeRE runner](engines/safere/README.md) and
-[RE2/J runner](engines/re2j/README.md) for toolchains, measurement details,
+[SafeRE runner](engines/safere/README.md),
+[RE2/J runner](engines/re2j/README.md), and
+[HotSpot runner](engines/java/README.md) for toolchains, measurement details,
 supported workloads, and semantic limitations.
 
 ### Workload and harness changes
@@ -39,8 +41,8 @@ supported workloads, and semantic limitations.
   UTF-16 versus byte offsets and Unicode semantics. Unsupported syntax and
   incompatible workloads are excluded; the runner READMEs explain the limits.
 * Terminate runner process trees on timeout or interruption so child JVMs
-  launched by JMH do not continue running after the runner stops. The SafeRE
-  runner also cleans up its JMH temporary files on termination.
+  launched by JMH do not continue running after the runner stops. The Java
+  runners also clean up their JMH temporary files on termination.
 * Recognize OpenJDK's HotSpot VM name as well as Oracle's in the existing
   `java/hotspot` engine's version check.
 * Skip the unused PCRE2 POSIX compatibility source when building the vendored
@@ -75,7 +77,7 @@ cd rebar
 cargo build --release
 ```
 
-Building the added runners requires JDK 21 or newer and Maven 3.9 or newer.
+Building the Java runners requires JDK 21 or newer and Maven 3.9 or newer.
 Building `safere/string` also builds the two UTF-8 modes; running
 `safere/utf8-vector` requires a JDK with the `jdk.incubator.vector` module.
 
