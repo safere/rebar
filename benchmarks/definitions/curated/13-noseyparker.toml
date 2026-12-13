@@ -59,6 +59,7 @@ count = [
   { engine = '.*', count = 55 },
 ]
 engines = [
+  'dotnet/nobacktrack',
   'hyperscan',
   'pcre2/jit',
   'rust/regex',
@@ -67,7 +68,8 @@ engines = [
 analysis = '''
 * `d/.*/std-regex` is omitted becasue it times out.
 * `dotnet/compiled` is omitted because it times out.
-* `dotnet/nobacktrack` is omitted because the regex is too big.
+* `dotnet/nobacktrack` uses a 50,000-node limit because this pattern exceeds
+the .NET 11 default of 10,000.
 * `go/regexp` is omitted because there are bounded repeats that exceed its
 limit.
 * `icu` is omitted because it times out.
@@ -108,6 +110,7 @@ regex = { path = "wild/noseyparker.txt", per-line = "alternate" }
 haystack = "TWITTER_API_KEY = 'UZYoBAfBzNace3mBwPOGYw'"
 count = 1
 engines = [
+  'dotnet/nobacktrack',
   'hyperscan',
   'java/hotspot',
   'pcre2/jit',
@@ -115,6 +118,8 @@ engines = [
   'rust/regexold',
 ]
 analysis = '''
+`dotnet/nobacktrack` uses the same 50,000-node limit as the search benchmark.
+
 HotSpot can compile this pattern and verify it on the short input above.
 The full search remains excluded because it can exceed the timeout.
 '''
