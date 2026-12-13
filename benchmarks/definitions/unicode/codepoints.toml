@@ -70,8 +70,8 @@ unicode = true
 count = [
   # RE2/J 1.8 uses Unicode 6.0 tables.
   { engine = '^re2j$', count = 930 },
-  # SafeRE uses bundled Unicode property tables independent of the running JDK.
-  { engine = 'safere/.*', count = 1333 },
+  # SafeRE 1.2.0 bundles Unicode 18.0 property tables.
+  { engine = 'safere/.*', count = 1456 },
   # Very likely due to update to Unicode 15.1.
   { engine = '^re2$', count = 1250 },
   # Very likely due to update to Unicode 16.
