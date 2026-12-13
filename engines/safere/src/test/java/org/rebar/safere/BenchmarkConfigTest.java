@@ -9,6 +9,8 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
+import org.rebar.common.BenchmarkConfig;
+import org.rebar.common.InputMode;
 import org.safere.Pattern;
 import org.safere.Utf8Input;
 
@@ -28,7 +30,7 @@ final class BenchmarkConfigTest {
     assertEquals(1_000_000L, config.maxWarmupTime());
     assertEquals(
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS,
-        config.compileRegex().flags());
+        Main.compilePattern(config, config.pattern()).flags());
   }
 
   @Test

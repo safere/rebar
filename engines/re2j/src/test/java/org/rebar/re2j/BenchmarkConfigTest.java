@@ -8,6 +8,8 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
+import org.rebar.common.BenchmarkConfig;
+import org.rebar.common.InputMode;
 
 final class BenchmarkConfigTest {
   @Test
@@ -19,9 +21,9 @@ final class BenchmarkConfigTest {
     write(bytes, "max-warmup-iters", "2");
     write(bytes, "max-time", "3000000");
     write(bytes, "max-warmup-time", "1000000");
-    BenchmarkConfig config = BenchmarkConfig.parse(bytes.toByteArray());
+    BenchmarkConfig config = BenchmarkConfig.parse(bytes.toByteArray(), InputMode.STRING);
     assertEquals("É", config.haystack());
-    assertEquals(Pattern.CASE_INSENSITIVE, config.compileRegex().flags());
+    assertEquals(Pattern.CASE_INSENSITIVE, Main.compilePattern(config, config.pattern()).flags());
     assertEquals(1, StringWorkloads.create(config).run());
     assertEquals(5, config.maxIters());
     assertEquals(2, config.maxWarmupIters());
@@ -33,18 +35,24 @@ final class BenchmarkConfigTest {
   void rejectsMultiplePatternsInsteadOfSilentlyUsingTheLast() {
     ByteArrayOutputStream bytes = input("count", "a", "ab");
     write(bytes, "pattern", "b");
-    assertThrows(IllegalArgumentException.class, () -> BenchmarkConfig.parse(bytes.toByteArray()));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> BenchmarkConfig.parse(bytes.toByteArray(), InputMode.STRING));
   }
 
   @Test
   void rejectsMalformedLengthsAndUtf8() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> BenchmarkConfig.parse("model:99:count\n".getBytes(StandardCharsets.UTF_8)));
+        () ->
+            BenchmarkConfig.parse(
+                "model:99:count\n".getBytes(StandardCharsets.UTF_8), InputMode.STRING));
     ByteArrayOutputStream bytes = input("count", ".", "");
     bytes.writeBytes("haystack:2:".getBytes(StandardCharsets.UTF_8));
     bytes.writeBytes(new byte[] {(byte) 0xc3, (byte) 0x28, '\n'});
-    assertThrows(CharacterCodingException.class, () -> BenchmarkConfig.parse(bytes.toByteArray()));
+    assertThrows(
+        CharacterCodingException.class,
+        () -> BenchmarkConfig.parse(bytes.toByteArray(), InputMode.STRING));
   }
 
   @Test
@@ -65,7 +73,7 @@ final class BenchmarkConfigTest {
 
   private static int run(String model, String pattern, String haystack) throws Exception {
     return StringWorkloads.create(
-            BenchmarkConfig.parse(input(model, pattern, haystack).toByteArray()))
+            BenchmarkConfig.parse(input(model, pattern, haystack).toByteArray(), InputMode.STRING))
         .run();
   }
 

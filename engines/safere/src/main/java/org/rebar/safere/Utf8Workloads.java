@@ -2,6 +2,8 @@ package org.rebar.safere;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import org.rebar.common.BenchmarkConfig;
+import org.rebar.common.Workload;
 import org.safere.Pattern;
 import org.safere.Utf8Input;
 import org.safere.Utf8Matcher;
@@ -27,15 +29,15 @@ final class Utf8Workloads {
 
   private Utf8Workloads() {}
 
-  static Workloads.Workload create(BenchmarkConfig config) {
+  static Workload create(BenchmarkConfig config) {
     byte[] haystack = config.haystackBytes();
     Utf8Input input = Utf8Input.validated(haystack);
     return switch (config.model()) {
-      case "count" -> count(config.compileRegex(), input);
-      case "count-spans" -> countSpans(config.compileRegex(), input);
-      case "count-captures" -> countCaptures(config.compileRegex(), input);
-      case "grep" -> grep(config.compileRegex(), haystack, false);
-      case "grep-captures" -> grep(config.compileRegex(), haystack, true);
+      case "count" -> count(Main.compilePattern(config, config.pattern()), input);
+      case "count-spans" -> countSpans(Main.compilePattern(config, config.pattern()), input);
+      case "count-captures" -> countCaptures(Main.compilePattern(config, config.pattern()), input);
+      case "grep" -> grep(Main.compilePattern(config, config.pattern()), haystack, false);
+      case "grep-captures" -> grep(Main.compilePattern(config, config.pattern()), haystack, true);
       case "regex-redux" -> () -> regexRedux(config, haystack);
       default ->
           throw new IllegalArgumentException("unrecognized benchmark model: " + config.model());
@@ -51,11 +53,11 @@ final class Utf8Workloads {
     return count;
   }
 
-  private static Workloads.Workload count(Pattern pattern, Utf8Input input) {
+  private static Workload count(Pattern pattern, Utf8Input input) {
     return () -> countMatches(pattern, input);
   }
 
-  private static Workloads.Workload countSpans(Pattern pattern, Utf8Input input) {
+  private static Workload countSpans(Pattern pattern, Utf8Input input) {
     return () -> {
       int sum = 0;
       Utf8Matcher matcher = pattern.matcher(input);
@@ -66,7 +68,7 @@ final class Utf8Workloads {
     };
   }
 
-  private static Workloads.Workload countCaptures(Pattern pattern, Utf8Input input) {
+  private static Workload countCaptures(Pattern pattern, Utf8Input input) {
     return () -> {
       int count = 0;
       Utf8Matcher matcher = pattern.matcher(input);
@@ -81,7 +83,7 @@ final class Utf8Workloads {
     };
   }
 
-  private static Workloads.Workload grep(Pattern pattern, byte[] haystack, boolean captures) {
+  private static Workload grep(Pattern pattern, byte[] haystack, boolean captures) {
     return () -> {
       int count = 0;
       for (int lineStart = 0; lineStart < haystack.length; ) {
@@ -131,7 +133,7 @@ final class Utf8Workloads {
       "agggtaa[cgt]|[acg]ttaccct",
     };
     for (String variant : variants) {
-      int count = countMatches(config.compilePattern(variant), Utf8Input.trusted(sequence));
+      int count = countMatches(Main.compilePattern(config, variant), Utf8Input.trusted(sequence));
       result.append(variant).append(' ').append(count).append('\n');
     }
 
@@ -157,7 +159,7 @@ final class Utf8Workloads {
 
   private static byte[] replaceAll(
       BenchmarkConfig config, byte[] input, String regex, String replacement) {
-    Utf8Matcher matcher = config.compilePattern(regex).matcher(Utf8Input.trusted(input));
+    Utf8Matcher matcher = Main.compilePattern(config, regex).matcher(Utf8Input.trusted(input));
     Utf8Input replacementInput = Utf8Input.trusted(replacement.getBytes(StandardCharsets.UTF_8));
     ByteArrayOutputStream output = new ByteArrayOutputStream(input.length);
     while (matcher.find()) {

@@ -1,6 +1,5 @@
-package org.rebar.re2j;
+package org.rebar.common;
 
-import com.google.re2j.Pattern;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CharsetDecoder;
@@ -8,7 +7,7 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-record BenchmarkConfig(
+public record BenchmarkConfig(
     String model,
     String pattern,
     boolean caseInsensitive,
@@ -20,7 +19,8 @@ record BenchmarkConfig(
     long maxTime,
     long maxWarmupTime) {
 
-  static BenchmarkConfig parse(byte[] input) throws CharacterCodingException {
+  public static BenchmarkConfig parse(byte[] input, InputMode mode)
+      throws CharacterCodingException {
     CharsetDecoder decoder =
         StandardCharsets.UTF_8
             .newDecoder()
@@ -46,15 +46,17 @@ record BenchmarkConfig(
         case "model" -> model = entry.value(decoder);
         case "pattern" -> {
           if (pattern != null) {
-            throw new IllegalArgumentException("RE2/J does not support multiple patterns");
+            throw new IllegalArgumentException("multiple patterns are unsupported");
           }
           pattern = entry.value(decoder);
         }
-        case "case-insensitive" -> caseInsensitive = entry.value(decoder).equals("true");
-        case "unicode" -> unicode = entry.value(decoder).equals("true");
+        case "case-insensitive" -> caseInsensitive = entry.booleanValue(decoder);
+        case "unicode" -> unicode = entry.booleanValue(decoder);
         case "haystack" -> {
           haystackBytes = entry.bytes();
-          haystack = entry.value(decoder);
+          if (mode == InputMode.STRING) {
+            haystack = entry.value(decoder);
+          }
         }
         case "max-iters" -> maxIters = Integer.parseInt(entry.value(decoder));
         case "max-warmup-iters" -> maxWarmupIters = Integer.parseInt(entry.value(decoder));
@@ -62,6 +64,9 @@ record BenchmarkConfig(
         case "max-warmup-time" -> maxWarmupTime = Long.parseLong(entry.value(decoder));
         default -> throw new IllegalArgumentException("unrecognized KLV key: " + entry.key());
       }
+    }
+    if (maxIters < 0 || maxWarmupIters < 0 || maxTime < 0 || maxWarmupTime < 0) {
+      throw new IllegalArgumentException("negative iteration or time budget");
     }
     if (model == null) {
       throw new IllegalArgumentException("missing benchmark model");
@@ -83,20 +88,6 @@ record BenchmarkConfig(
         maxWarmupIters,
         maxTime,
         maxWarmupTime);
-  }
-
-  Pattern compileRegex() {
-    return compilePattern(pattern);
-  }
-
-  Pattern compilePattern(String regex) {
-    int flags = 0;
-    if (caseInsensitive) {
-      flags |= Pattern.CASE_INSENSITIVE;
-    }
-    // RE2/J always uses Unicode case folding and ASCII Perl character classes.
-    // There is no flag corresponding to Rebar's Unicode toggle.
-    return Pattern.compile(regex, flags);
   }
 
   private static KlvEntry readEntry(byte[] input, int offset, CharsetDecoder decoder)
@@ -130,31 +121,18 @@ record BenchmarkConfig(
     return decoder.decode(ByteBuffer.wrap(input, start, length)).toString();
   }
 
-  private static final class KlvEntry {
-    private final String key;
-    private final byte[] input;
-    private final int valueStart;
-    private final int valueLength;
-    private final int nextOffset;
-
-    KlvEntry(String key, byte[] input, int valueStart, int valueLength, int nextOffset) {
-      this.key = key;
-      this.input = input;
-      this.valueStart = valueStart;
-      this.valueLength = valueLength;
-      this.nextOffset = nextOffset;
-    }
-
-    String key() {
-      return key;
-    }
-
-    int nextOffset() {
-      return nextOffset;
-    }
-
+  private record KlvEntry(
+      String key, byte[] input, int valueStart, int valueLength, int nextOffset) {
     String value(CharsetDecoder decoder) throws CharacterCodingException {
       return decode(input, valueStart, valueLength, decoder);
+    }
+
+    boolean booleanValue(CharsetDecoder decoder) throws CharacterCodingException {
+      return switch (value(decoder)) {
+        case "true" -> true;
+        case "false" -> false;
+        default -> throw new IllegalArgumentException("invalid boolean for " + key);
+      };
     }
 
     byte[] bytes() {

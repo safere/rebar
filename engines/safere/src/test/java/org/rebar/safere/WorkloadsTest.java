@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
+import org.rebar.common.BenchmarkConfig;
+import org.rebar.common.InputMode;
 
 final class WorkloadsTest {
   @Test

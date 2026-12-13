@@ -8,6 +8,9 @@ import org.openjdk.jmh.annotations.Param;
 import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
+import org.rebar.common.BenchmarkConfig;
+import org.rebar.common.InputMode;
+import org.rebar.common.Workload;
 
 /** JMH state that prepares and measures one RE2/J workload in a fork. */
 @State(Scope.Thread)
@@ -16,12 +19,15 @@ public class Re2jBenchmark {
   @Param("unset")
   public String inputPath;
 
+  @Param("string")
+  public String inputMode = "string";
+
   /** Result that the fork must reproduce before measuring. */
   @Param("0")
   public int expectedCount;
 
   private BenchmarkConfig config;
-  private Workloads.Workload workload;
+  private Workload workload;
 
   /**
    * Prepares the workload and verifies its result before JMH measures it.
@@ -30,13 +36,13 @@ public class Re2jBenchmark {
    */
   @Setup
   public void setup() throws Exception {
-    config = BenchmarkConfig.parse(Files.readAllBytes(Path.of(inputPath)));
+    InputMode mode = InputMode.parse(inputMode);
+    config = BenchmarkConfig.parse(Files.readAllBytes(Path.of(inputPath)), mode);
     int actual;
     if (config.model().equals("compile")) {
-      Pattern pattern = config.compileRegex();
-      actual = StringWorkloads.countMatches(pattern, config.haystack());
+      actual = Main.counter(config, mode).applyAsInt(compile());
     } else {
-      workload = StringWorkloads.create(config);
+      workload = Workloads.create(config, mode);
       actual = workload.run();
     }
     if (actual != expectedCount) {
@@ -63,6 +69,6 @@ public class Re2jBenchmark {
    */
   @Benchmark
   public Pattern compile() {
-    return config.compileRegex();
+    return Main.compilePattern(config, config.pattern());
   }
 }

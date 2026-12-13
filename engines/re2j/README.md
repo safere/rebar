@@ -1,7 +1,7 @@
 This runner benchmarks [RE2/J], a pure Java port of RE2, as the `re2j`
 engine. It uses RE2/J's String API and [JMH], following the Maven and
-measurement setup of [the SafeRE runner](../safere/README.md). The runners
-are maintained separately so SafeRE can be contributed upstream independently.
+measurement setup of [the SafeRE runner](../safere/README.md). The runners share
+[Java harness sources](../java-common/) and build independently.
 
 ## Build
 
@@ -14,7 +14,7 @@ The Maven build compiles the runner and JMH annotation processor output,
 runs the JUnit tests, and copies runtime dependencies to `target/dependency`.
 Rebar invokes `mvn -q clean verify` directly.
 
-The dependency is pinned to `com.google.re2j:re2j:1.8`. To benchmark a newer
+The dependency is pinned to `com.google.re2j:re2j:1.9`. To benchmark a newer
 release, change `re2j.version` in `pom.xml` and rebuild. Maven generates
 the runner's version resource from that same property because the published
 RE2/J JAR does not contain version metadata. Measurements record both the
