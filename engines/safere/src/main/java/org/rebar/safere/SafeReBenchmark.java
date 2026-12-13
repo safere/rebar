@@ -7,8 +7,10 @@ import org.openjdk.jmh.annotations.Param;
 import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
+import org.rebar.common.BenchmarkConfig;
+import org.rebar.common.InputMode;
+import org.rebar.common.Workload;
 import org.safere.Pattern;
-import org.safere.Utf8Input;
 
 /** JMH state that prepares and measures one SafeRE workload in a fork. */
 @State(Scope.Thread)
@@ -19,14 +21,14 @@ public class SafeReBenchmark {
 
   /** Input representation selected by the parent runner. */
   @Param("string")
-  public String inputMode;
+  public String inputMode = "string";
 
   /** Result that the fork must reproduce before measuring. */
   @Param("0")
   public int expectedCount;
 
   private BenchmarkConfig config;
-  private Workloads.Workload workload;
+  private Workload workload;
 
   /**
    * Prepares the workload and verifies its result before JMH measures it.
@@ -39,11 +41,7 @@ public class SafeReBenchmark {
     config = BenchmarkConfig.parse(Files.readAllBytes(Path.of(inputPath)), mode);
     int actual;
     if (config.model().equals("compile")) {
-      Pattern pattern = config.compileRegex();
-      actual =
-          mode == InputMode.UTF8
-              ? Utf8Workloads.countMatches(pattern, Utf8Input.validated(config.haystackBytes()))
-              : StringWorkloads.countMatches(pattern, config.haystack());
+      actual = Main.counter(config, mode).applyAsInt(compile());
     } else {
       workload = Workloads.create(config, mode);
       actual = workload.run();
@@ -72,6 +70,6 @@ public class SafeReBenchmark {
    */
   @Benchmark
   public Pattern compile() {
-    return config.compileRegex();
+    return Main.compilePattern(config, config.pattern());
   }
 }

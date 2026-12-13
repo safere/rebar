@@ -1,6 +1,6 @@
-package org.rebar.safere;
+package org.rebar.common;
 
-enum InputMode {
+public enum InputMode {
   STRING("string"),
   UTF8("utf8");
 
@@ -10,15 +10,15 @@ enum InputMode {
     this.argument = argument;
   }
 
-  String argument() {
+  public String argument() {
     return argument;
   }
 
-  static InputMode parse(String argument) {
+  public static InputMode parse(String argument) {
     return switch (argument) {
       case "string" -> STRING;
       case "utf8" -> UTF8;
-      default -> throw new IllegalArgumentException("unknown SafeRE input mode: " + argument);
+      default -> throw new IllegalArgumentException("unknown input mode: " + argument);
     };
   }
 }

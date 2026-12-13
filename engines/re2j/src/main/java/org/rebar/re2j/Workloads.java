@@ -1,11 +1,13 @@
 package org.rebar.re2j;
 
-/** A prepared Rebar workload. */
+import org.rebar.common.BenchmarkConfig;
+import org.rebar.common.InputMode;
+import org.rebar.common.Workload;
+
 final class Workloads {
   private Workloads() {}
 
-  @FunctionalInterface
-  interface Workload {
-    int run() throws Exception;
+  static Workload create(BenchmarkConfig config, InputMode mode) {
+    return StringWorkloads.create(config);
   }
 }

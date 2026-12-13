@@ -2,6 +2,8 @@ package org.rebar.safere;
 
 import java.util.Iterator;
 import java.util.NoSuchElementException;
+import org.rebar.common.BenchmarkConfig;
+import org.rebar.common.Workload;
 import org.safere.Matcher;
 import org.safere.Pattern;
 
@@ -26,7 +28,7 @@ final class StringWorkloads {
 
   private StringWorkloads() {}
 
-  static Workloads.Workload create(BenchmarkConfig config) {
+  static Workload create(BenchmarkConfig config) {
     return switch (config.model()) {
       case "count" -> modelCount(config);
       case "count-spans" -> modelCountSpans(config);
@@ -48,13 +50,13 @@ final class StringWorkloads {
     return count;
   }
 
-  private static Workloads.Workload modelCount(BenchmarkConfig config) {
-    Pattern pattern = config.compileRegex();
+  private static Workload modelCount(BenchmarkConfig config) {
+    Pattern pattern = Main.compilePattern(config, config.pattern());
     return () -> countMatches(pattern, config.haystack());
   }
 
-  private static Workloads.Workload modelCountSpans(BenchmarkConfig config) {
-    Pattern pattern = config.compileRegex();
+  private static Workload modelCountSpans(BenchmarkConfig config) {
+    Pattern pattern = Main.compilePattern(config, config.pattern());
     return () -> {
       int sum = 0;
       Matcher matcher = pattern.matcher(config.haystack());
@@ -65,8 +67,8 @@ final class StringWorkloads {
     };
   }
 
-  private static Workloads.Workload modelCountCaptures(BenchmarkConfig config) {
-    Pattern pattern = config.compileRegex();
+  private static Workload modelCountCaptures(BenchmarkConfig config) {
+    Pattern pattern = Main.compilePattern(config, config.pattern());
     return () -> {
       int count = 0;
       Matcher matcher = pattern.matcher(config.haystack());
@@ -81,8 +83,8 @@ final class StringWorkloads {
     };
   }
 
-  private static Workloads.Workload modelGrep(BenchmarkConfig config) {
-    Pattern pattern = config.compileRegex();
+  private static Workload modelGrep(BenchmarkConfig config) {
+    Pattern pattern = Main.compilePattern(config, config.pattern());
     return () -> {
       int count = 0;
       Iterator<String> lines = lines(config.haystack());
@@ -95,8 +97,8 @@ final class StringWorkloads {
     };
   }
 
-  private static Workloads.Workload modelGrepCaptures(BenchmarkConfig config) {
-    Pattern pattern = config.compileRegex();
+  private static Workload modelGrepCaptures(BenchmarkConfig config) {
+    Pattern pattern = Main.compilePattern(config, config.pattern());
     return () -> {
       int count = 0;
       Iterator<String> lines = lines(config.haystack());
@@ -144,12 +146,12 @@ final class StringWorkloads {
     };
   }
 
-  private static Workloads.Workload modelRegexRedux(BenchmarkConfig config) {
+  private static Workload modelRegexRedux(BenchmarkConfig config) {
     return () -> {
       StringBuilder result = new StringBuilder();
       String sequence = config.haystack();
       int inputLength = sequence.length();
-      sequence = config.compilePattern(">[^\n]*\n|\n").matcher(sequence).replaceAll("");
+      sequence = Main.compilePattern(config, ">[^\n]*\n|\n").matcher(sequence).replaceAll("");
       int cleanedLength = sequence.length();
 
       String[] variants = {
@@ -164,7 +166,7 @@ final class StringWorkloads {
         "agggtaa[cgt]|[acg]ttaccct",
       };
       for (String variant : variants) {
-        Pattern pattern = config.compilePattern(variant);
+        Pattern pattern = Main.compilePattern(config, variant);
         int count = 0;
         Matcher matcher = pattern.matcher(sequence);
         while (matcher.find()) {
@@ -173,11 +175,12 @@ final class StringWorkloads {
         result.append(variant).append(' ').append(count).append('\n');
       }
 
-      sequence = config.compilePattern("tHa[Nt]").matcher(sequence).replaceAll("<4>");
-      sequence = config.compilePattern("aND|caN|Ha[DS]|WaS").matcher(sequence).replaceAll("<3>");
-      sequence = config.compilePattern("a[NSt]|BY").matcher(sequence).replaceAll("<2>");
-      sequence = config.compilePattern("<[^>]*>").matcher(sequence).replaceAll("|");
-      sequence = config.compilePattern("\\|[^|][^|]*\\|").matcher(sequence).replaceAll("-");
+      sequence = Main.compilePattern(config, "tHa[Nt]").matcher(sequence).replaceAll("<4>");
+      sequence =
+          Main.compilePattern(config, "aND|caN|Ha[DS]|WaS").matcher(sequence).replaceAll("<3>");
+      sequence = Main.compilePattern(config, "a[NSt]|BY").matcher(sequence).replaceAll("<2>");
+      sequence = Main.compilePattern(config, "<[^>]*>").matcher(sequence).replaceAll("|");
+      sequence = Main.compilePattern(config, "\\|[^|][^|]*\\|").matcher(sequence).replaceAll("-");
 
       result
           .append('\n')

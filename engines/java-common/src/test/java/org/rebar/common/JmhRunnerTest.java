@@ -1,4 +1,4 @@
-package org.rebar.safere;
+package org.rebar.common;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.openjdk.jmh.util.MultisetStatistics;
 
-final class MainTest {
+final class JmhRunnerTest {
   @Test
   void limitsSamplesAcrossTheFullDurationDistribution() throws Exception {
     assertEquals(List.of("10,7", "20,7", "100,7"), samples(3));
@@ -33,15 +33,18 @@ final class MainTest {
   void deletesTemporaryFilesOnTermination() throws Exception {
     // Process.destroy sends SIGTERM on Unix, but forcibly terminates Windows JVMs.
     assumeTrue(!System.getProperty("os.name").startsWith("Windows"));
-    Process child = new ProcessBuilder(
-        Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-        "-cp", System.getProperty("java.class.path"), TempFileProcess.class.getName())
-        .redirectError(ProcessBuilder.Redirect.INHERIT)
-        .start();
+    Process child =
+        new ProcessBuilder(
+                Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                "-cp",
+                System.getProperty("java.class.path"),
+                TempFileProcess.class.getName())
+            .redirectError(ProcessBuilder.Redirect.INHERIT)
+            .start();
     Path input = null;
     Path output = null;
-    try (BufferedReader reader = new BufferedReader(
-        new InputStreamReader(child.getInputStream(), StandardCharsets.UTF_8))) {
+    try (BufferedReader reader =
+        new BufferedReader(new InputStreamReader(child.getInputStream(), StandardCharsets.UTF_8))) {
       input = Path.of(reader.readLine());
       output = Path.of(reader.readLine());
       assertTrue(Files.exists(input));
@@ -60,8 +63,8 @@ final class MainTest {
 
   public static final class TempFileProcess {
     public static void main(String[] args) throws Exception {
-      System.out.println(Main.createTempFile("rebar-safere-test-", ".klv"));
-      System.out.println(Main.createTempFile("rebar-safere-test-jmh-", ".log"));
+      System.out.println(JmhRunner.createTempFile("rebar-test-", ".klv"));
+      System.out.println(JmhRunner.createTempFile("rebar-test-jmh-", ".log"));
       System.out.flush();
       System.in.read();
     }
@@ -74,7 +77,7 @@ final class MainTest {
     statistics.addValue(100, 2);
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     try (PrintStream output = new PrintStream(bytes, false, StandardCharsets.UTF_8)) {
-      Main.emitSamples(statistics, maxIters, 7, output);
+      JmhRunner.emitSamples(statistics, maxIters, 7, output);
     }
     return bytes.toString(StandardCharsets.UTF_8).lines().toList();
   }
