@@ -20,7 +20,7 @@ final class SafeReBenchmarkTest {
   @Test
   void compilationProducesFreshPatternsWithTheConfiguredFlags() throws Exception {
     for (InputMode mode : InputMode.values()) {
-      SafeReBenchmark benchmark = compilation(mode);
+      RegexBenchmark benchmark = compilation(mode);
       benchmark.setup();
 
       Pattern first = benchmark.compile();
@@ -41,14 +41,14 @@ final class SafeReBenchmarkTest {
   @Test
   void compilationSetupRejectsAnIncorrectMatchCount() throws Exception {
     for (InputMode mode : InputMode.values()) {
-      SafeReBenchmark benchmark = compilation(mode);
+      RegexBenchmark benchmark = compilation(mode);
       benchmark.expectedCount = 1;
       IllegalStateException error = assertThrows(IllegalStateException.class, benchmark::setup);
       assertEquals("JMH fork count 2 differed from 1", error.getMessage());
     }
   }
 
-  private SafeReBenchmark compilation(InputMode mode) throws Exception {
+  private RegexBenchmark compilation(InputMode mode) throws Exception {
     ByteArrayOutputStream input = new ByteArrayOutputStream();
     write(input, "model", "compile");
     write(input, "pattern", "é");
@@ -58,7 +58,7 @@ final class SafeReBenchmarkTest {
     Path path = directory.resolve(mode.argument() + ".klv");
     Files.write(path, input.toByteArray());
 
-    SafeReBenchmark benchmark = new SafeReBenchmark();
+    RegexBenchmark benchmark = new RegexBenchmark();
     benchmark.inputPath = path.toString();
     benchmark.inputMode = mode.argument();
     benchmark.expectedCount = 2;

@@ -33,6 +33,28 @@
 
   <build>
     <plugins>
+      <!-- Substitute only the engine packages. Keep concrete Pattern and Matcher calls. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.4.0</version>
+        <executions>
+          <execution>
+            <id>generate-workloads</id>
+            <phase>generate-sources</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/generated-sources/rebar</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/../java-common/src/main/templates</directory>
+                  <filtering>true</filtering>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>build-helper-maven-plugin</artifactId>
@@ -45,6 +67,7 @@
             <configuration>
               <sources>
                 <source>${project.basedir}/../java-common/src/main/java</source>
+                <source>${project.build.directory}/generated-sources/rebar</source>
               </sources>
             </configuration>
           </execution>

@@ -17,7 +17,7 @@ final class Re2jBenchmarkTest {
 
   @Test
   void compilationProducesFreshPatternsWithTheConfiguredFlags() throws Exception {
-    Re2jBenchmark benchmark = compilation();
+    RegexBenchmark benchmark = compilation();
     benchmark.setup();
 
     Pattern first = benchmark.compile();
@@ -29,13 +29,13 @@ final class Re2jBenchmarkTest {
 
   @Test
   void compilationSetupRejectsAnIncorrectMatchCount() throws Exception {
-    Re2jBenchmark benchmark = compilation();
+    RegexBenchmark benchmark = compilation();
     benchmark.expectedCount = 1;
     IllegalStateException error = assertThrows(IllegalStateException.class, benchmark::setup);
     assertEquals("JMH fork count 2 differed from 1", error.getMessage());
   }
 
-  private Re2jBenchmark compilation() throws Exception {
+  private RegexBenchmark compilation() throws Exception {
     ByteArrayOutputStream input = new ByteArrayOutputStream();
     write(input, "model", "compile");
     write(input, "pattern", "é");
@@ -45,7 +45,7 @@ final class Re2jBenchmarkTest {
     Path path = directory.resolve("string.klv");
     Files.write(path, input.toByteArray());
 
-    Re2jBenchmark benchmark = new Re2jBenchmark();
+    RegexBenchmark benchmark = new RegexBenchmark();
     benchmark.inputPath = path.toString();
     benchmark.expectedCount = 2;
     return benchmark;

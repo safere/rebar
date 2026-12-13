@@ -1,5 +1,6 @@
-package org.rebar.safere;
+package ${runner.package};
 
+import ${regex.package}.Pattern;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.openjdk.jmh.annotations.Benchmark;
@@ -9,17 +10,16 @@ import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
 import org.rebar.common.BenchmarkConfig;
 import org.rebar.common.InputMode;
+import org.rebar.common.JmhRunner;
 import org.rebar.common.Workload;
-import org.safere.Pattern;
 
-/** JMH state that prepares and measures one SafeRE workload in a fork. */
+/** JMH state that prepares and measures one workload in a fork. */
 @State(Scope.Thread)
-public class SafeReBenchmark {
+public class RegexBenchmark {
   /** Path to the Rebar KLV input supplied by the parent runner. */
   @Param("unset")
   public String inputPath;
 
-  /** Input representation selected by the parent runner. */
   @Param("string")
   public String inputMode = "string";
 
@@ -29,6 +29,26 @@ public class SafeReBenchmark {
 
   private BenchmarkConfig config;
   private Workload workload;
+
+  /** Runs in the parent JVM. JMH reconstructs the same workload in setup. */
+  static void execute(InputMode mode, String... jvmArgs) throws Exception {
+    byte[] raw = System.in.readAllBytes();
+    BenchmarkConfig config = BenchmarkConfig.parse(raw, mode);
+    if (config.model().equals("compile")) {
+      JmhRunner.run(
+          RegexBenchmark.class,
+          jvmArgs,
+          raw,
+          config,
+          mode,
+          () -> Main.compilePattern(config, config.pattern()),
+          Main.counter(config, mode));
+    } else {
+      Workload workload = Workloads.create(config, mode);
+      JmhRunner.run(
+          RegexBenchmark.class, jvmArgs, raw, config, mode, workload::run, Integer::intValue);
+    }
+  }
 
   /**
    * Prepares the workload and verifies its result before JMH measures it.
