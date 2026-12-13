@@ -61,6 +61,7 @@ count = [
 engines = [
   'dotnet/nobacktrack',
   'hyperscan',
+  'java/hotspot',
   'pcre2/jit',
   'rust/regex',
   'rust/regexold',
@@ -73,7 +74,9 @@ the .NET 11 default of 10,000.
 * `go/regexp` is omitted because there are bounded repeats that exceed its
 limit.
 * `icu` is omitted because it times out.
-* `java/hotspot` is omitted because it times out.
+* `java/hotspot` can take longer than 180 seconds for verification, warmup
+and measurement combined. With the standard JMH budgets, a single search
+can fill the measurement iteration and yield only one sample.
 * `javascript/v8` is omitted because it doesn't support inline flags.
 * `pcre2` is omitted because it times out.
 * `perl` is omitted because it times out.
@@ -120,8 +123,8 @@ engines = [
 analysis = '''
 `dotnet/nobacktrack` uses the same 50,000-node limit as the search benchmark.
 
-HotSpot can compile this pattern and verify it on the short input above.
-The full search remains excluded because it can exceed the timeout.
+HotSpot verifies compilation on the short input above, outside the timed
+operation.
 '''
 
 [[bench]]

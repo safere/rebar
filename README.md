@@ -87,9 +87,15 @@ on the curated literal workloads:
 ```sh
 ./target/release/rebar build -e '^(safere/string|re2j)$'
 ./target/release/rebar measure -e '^(safere/string|re2j)$' \
-  -f '^curated/01-literal/' --timeout 60s > results.csv
+  -f '^curated/01-literal/' --timeout 300s > results.csv
 ./target/release/rebar cmp results.csv
 ```
+
+For curated runs, use `--timeout 300s` for every engine, as in
+[`scripts/measure --curated`](scripts/measure). This gives HotSpot time to
+verify, warm up and measure the single-pattern Nosey Parker search. The
+timeout applies to each runner invocation. It leaves the standard warmup
+and measurement budgets unchanged.
 
 Other engines have their own build requirements. See [BUILD](BUILD.md) and the
 [runner documentation](engines/README.md); when following upstream cloning
