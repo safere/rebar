@@ -109,12 +109,14 @@ haystack = "TWITTER_API_KEY = 'UZYoBAfBzNace3mBwPOGYw'"
 count = 1
 engines = [
   'hyperscan',
+  'java/hotspot',
   'pcre2/jit',
   'rust/regex',
   'rust/regexold',
 ]
 analysis = '''
-We only include the engines that are measured in the `single` benchmark.
+HotSpot can compile this pattern and verify it on the short input above.
+The full search remains excluded because it can exceed the timeout.
 '''
 
 [[bench]]

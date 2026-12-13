@@ -27,7 +27,9 @@ The compile model measures warmed `Pattern.compile` calls. Each invocation
 returns a fresh pattern for JMH to consume. The parent and fork check its
 match count outside the timed operation. The JVM can optimize repeated
 compilation of the same pattern, so these results describe steady-state
-compilation. Curated compilation coverage is tracked in [issue #8].
+compilation. The curated suite includes all 12 single-pattern compilation
+workloads. The Dictionary and Nosey Parker multi-pattern workloads require
+a runner that accepts more than one pattern.
 
 ## Input and matching
 
@@ -42,4 +44,3 @@ for participation, including group zero and empty captures. This avoids
 allocating a String for each participating group.
 
 [java.util.regex]: https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/regex/Pattern.html
-[issue #8]: https://github.com/safere/rebar/issues/8
